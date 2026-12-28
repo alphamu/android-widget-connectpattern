@@ -1,5 +1,7 @@
 # ConnectPatternView for Android
 
+[![Maven Central](https://img.shields.io/maven-central/v/com.alimuzaffar.lib/connectpattern?label=Maven%20Central)](https://central.sonatype.com/artifact/com.alimuzaffar.lib/connectpattern)
+
 Dots that the user connects by dragging, like the pattern of a lock screen, to confirm an action,
 unlock a screen and so on. For Jetpack Compose and for XML layouts.
 
@@ -13,13 +15,15 @@ unlock a screen and so on. For Jetpack Compose and for XML layouts.
 
 ## Setup
 
+Add the one that fits your app:
+
 ```kotlin
 dependencies {
-    // Jetpack Compose
-    implementation("com.alimuzaffar.lib:connectpattern-compose:1.0.0")
+    // For Jetpack Compose
+    implementation("com.alimuzaffar.lib:connectpattern-compose:1.0.1")
 
-    // XML layouts
-    implementation("com.alimuzaffar.lib:connectpattern:1.0.0")
+    // Or for XML layouts
+    implementation("com.alimuzaffar.lib:connectpattern:1.0.1")
 }
 ```
 
@@ -28,6 +32,11 @@ AndroidX, Compose and Kotlin are not part of these libraries, they are only list
 ## Compose
 
 ```kotlin
+import com.alimuzaffar.lib.widgets.compose.ConnectPattern
+import com.alimuzaffar.lib.widgets.compose.rememberConnectPatternState
+import com.alimuzaffar.lib.widgets.connectpattern.core.ConnectPatternAnimation
+import com.alimuzaffar.lib.widgets.connectpattern.core.ConnectPatternDots
+
 val state = rememberConnectPatternState(
     dots = ConnectPatternDots.NINE,
     animation = ConnectPatternAnimation.MIDDLE,
