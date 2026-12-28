@@ -1,82 +1,155 @@
-[![Build Status](https://travis-ci.org/BCGDV-ASIA/android-widget-connectpattern.svg?branch=master)](https://travis-ci.org/BCGDV-ASIA/android-widget-connectpattern) 
-[ ![Download](https://api.bintray.com/packages/bcgdv/android/connectpattern/images/download.svg) ](https://bintray.com/bcgdv/android/connectpattern/_latestVersion) 
-[![Android Arsenal](https://img.shields.io/badge/Android%20Arsenal-ConnectPatternView-brightgreen.svg?style=flat)](http://android-arsenal.com/details/1/3607) 
+# ConnectPatternView for Android
 
-# ConnectPatternView
+Dots that the user connects by dragging, like the pattern of a lock screen, to confirm an action,
+unlock a screen and so on. For Jetpack Compose and for XML layouts.
 
-A widget that can be used to confirm the user's action, unlocking the screen etc. by providing the desired pattern with specified configuration.
-Widget can be animated in and out.
+![Connecting dots slowly, then with a fast swipe](docs/demo.gif)
 
-![Nine connectors](http://i.giphy.com/qw030BgWy58I.gif) ![Five connectors](http://i.giphy.com/awDeJACJcZTCU.gif) <br/> ![Three connectors](http://i.giphy.com/J5B3NZzyNU3zG.gif) ![Two connectors](http://i.giphy.com/CQND8zKV33Vpm.gif)
+- 2, 3, 5 or 9 dots, drawn as circles or as any image.
+- Dots animate in and out, from the middle or from the bottom.
+- Fast swipes do not skip dots, and a scrolling parent does not take over the gesture.
+- Screen reader users connect the dots one by one.
+- Works on Android 6.0 (API 23) and later.
 
-## Features
+## Setup
 
-- Widget can contain different number of connectors: 2, 3, 5 or 9.
-- Size and color of the connector (circle by default) can be specified in the xml.
-- Width and color of the connecting lines can be specified in the xml.
-- Connector can be defined as a drawable so any image or icon can be specified in the xml.
+```kotlin
+dependencies {
+    // Jetpack Compose
+    implementation("com.alimuzaffar.lib:connectpattern-compose:1.0.0")
 
+    // XML layouts
+    implementation("com.alimuzaffar.lib:connectpattern:1.0.0")
+}
+```
 
-## Adding it to your project
+AndroidX, Compose and Kotlin are not part of these libraries, they are only listed as dependencies.
 
-    compile 'com.bcgdv.asia.lib:connectpattern:0.3'
-    
-## Usage
+## Compose
 
-### The connect pattern needs to be configured in the XML.
+```kotlin
+val state = rememberConnectPatternState(
+    dots = ConnectPatternDots.NINE,
+    animation = ConnectPatternAnimation.MIDDLE,
+    initiallyVisible = false,
+)
+val scope = rememberCoroutineScope()
+LaunchedEffect(state) { state.animateIn() }
+
+ConnectPattern(
+    onPatternEntered = { pattern ->
+        if (pattern == listOf(0, 1, 2, 5, 8)) scope.launch { state.animateOut() }
+    },
+    modifier = Modifier.padding(32.dp).size(280.dp),
+    state = state,
+)
+```
+
+`animateIn` and `animateOut` return when the animation has ended. Colors, sizes and an image for the
+dots are parameters of `ConnectPattern`.
+
+## XML
 
 ```xml
-<com.bcgdv.asia.lib.connectpattern.ConnectPatternView
+<com.alimuzaffar.lib.widgets.ConnectPatternView
     android:id="@+id/connect"
-    android:padding="32dp"
     android:layout_width="350dp"
     android:layout_height="350dp"
-    android:layout_centerVertical="true"
-    android:layout_centerHorizontal="true"
-    app:connectPatternAnimationType="none|middle|bottom"
+    android:padding="32dp"
     app:connectPatternNumber="nine"
-    app:connectPatternCircleColor="@color/colorPrimary"
-    app:connectPatternLineColor="@color/colorAccent"
-    app:connectPatternCircleRadius="14dp"
-    app:connectPatternLineWidth="7dp"
-    app:connectPatternDrawable="@mipmap/ic_star"/>
+    app:connectPatternAnimationType="middle" />
 ```
 
-- `app:connectPatternAnimationType` (Optional) - `none|middle|bottom`. Default `middle`
-- `app:connectPatternNumber` (Optional) - determines how many connectors will be used
-- `app:connectPatternCircleColor` (Optional) - color of the circle
-- `app:connectPatternCircleRadius` (Optional) - radius of the circle
-- `app:connectPatternLineColor` (Optional) - color of the connecting lines
-- `app:connectPatternLineWidth` (Optional) - width of the connecting lines
-- `app:connectPatternDrawable` (Optional) - custom icon / image / drawable to use instead of circle
+| Attribute | Values | Default |
+| --- | --- | --- |
+| `connectPatternNumber` | `two`, `three`, `five`, `nine` | `nine` |
+| `connectPatternAnimationType` | `none`, `middle`, `bottom` | `middle` |
+| `connectPatternCircleColor` | color of the dots | black |
+| `connectPatternCircleRadius` | radius of the dots | `14dp` |
+| `connectPatternDrawable` | image to draw instead of circles | |
+| `connectPatternLineColor` | color of the lines | light gray |
+| `connectPatternLineWidth` | width of the lines | `7dp` |
 
+Show and hide the dots with `animateIn()` and `animateOut()`, which also take a delay. Set an
+`OnConnectPatternListener` for the results:
 
-## Callbacks
-
-```java
-view.setOnConnectPatternListener(new ConnectPatternView.OnConnectPatternListener() {
-        @Override
-        public void onPatternEntered(ArrayList<Integer> result) {
-        }
-
-        @Override
-        public void onPatternAbandoned() {
-        }
-
-        @Override
-        public void animateInStart() {
-        }
-
-        @Override
-        public void animateInEnd() {
-        }
-
-        @Override
-        public void animateOutStart() {
-        }
-
-        @Override
-        public void animateOutEnd() {
-        }
-    });
+```kotlin
+view.setOnConnectPatternListener(object : ConnectPatternView.OnConnectPatternListener {
+    override fun onPatternEntered(result: ArrayList<Int>) { /* at least two dots */ }
+    override fun onPatternAbandoned() { /* one dot, or the gesture was interrupted */ }
+    override fun animateInStart() {}
+    override fun animateInEnd() {}
+    override fun animateOutStart() {}
+    override fun animateOutEnd() {}
+})
 ```
+
+## Patterns
+
+A pattern is the list of dots in the order they were connected. Dots have these numbers:
+
+```
+0 1 2
+3 4 5
+6 7 8
+```
+
+Two dots are 0 and 2, three are 0, 2 and 4, and five are 0, 2, 4, 6 and 8. The grid is not mirrored
+in right to left languages, so that a stored pattern stays the same shape in every language.
+
+If the pattern is a secret:
+
+- The libraries do not log it or put it in the saved state. An unfinished one is lost on rotation.
+- They do not store or check it either. Store a salted hash rather than the pattern, and limit the
+  number of attempts, as there are few patterns.
+- Screen readers say which dot is connected, which others may hear.
+
+With a screen reader, double tapping connects a dot, and double tapping the last one again finishes
+the pattern. The texts are the `connect_pattern_*` strings, in English. Define strings with the same
+names in your app to translate them. Hardware keyboards are not supported.
+
+## Upgrading from 0.3
+
+- The Maven group and the package have changed: use
+  `com.alimuzaffar.lib:connectpattern` and `com.alimuzaffar.lib.widgets.ConnectPatternView`.
+- The minimum is now API 23, it was 15. AppCompat is no longer needed.
+- Dots that a fast swipe passes are connected, in the order it passes them. The area that connects a
+  dot is round, it was square.
+- `onPatternAbandoned` is also called when the system or a parent cancels the gesture, when the view
+  is disabled during it, or when an animation starts. The view used to keep the unfinished pattern.
+- Only the first finger draws. Lifting it ends the pattern.
+- The list passed to `onPatternEntered` is yours to keep. It used to be emptied after the call.
+- The view no longer changes `isEnabled` itself. It still ignores touches while it animates and
+  shortly after a pattern, and `animateIn` and `animateOut` now also work on a disabled view.
+- `animateIn` hides the dots until the animation starts. They used to be visible during the delay.
+- After `animateOut` the dots stay hidden until `animateIn`, or until you set the visibility to
+  `VISIBLE`. They used to come back with the next redraw.
+- An `animateIn` or `animateOut` replaces an earlier one that is still waiting for its delay. Delays
+  are no longer affected by the animation speed set in the developer options.
+- Nothing is called after the view is removed from its window, and a running animation ends there.
+
+## Building
+
+`./gradlew :app:installDebug` installs the demo app, which shows the Compose and the XML version.
+
+`./gradlew test` also saves the frames of each animation to `build/frames` in the modules.
+`./gradlew publishToMavenLocal` publishes to your machine, and
+`./gradlew publishToMavenCentral` to Maven Central, which needs
+[credentials and a signing key](https://vanniktech.github.io/gradle-maven-publish-plugin/central/).
+
+The geometry and motion are in `connectpattern-core`, which both libraries share.
+
+## More widgets
+
+These share a Maven group and can be used together in one app.
+
+- [AnimatedEditText](https://github.com/alphamu/AnimatedEditText): text fields that animate the text as you type.
+- [PinEntryEditText](https://github.com/alphamu/PinEntryEditText): a field for PINs and one-time codes.
+- [TickTock](https://github.com/alphamu/android-widget-ticktock): a ring that counts down or up.
+- [FanMenu](https://github.com/alphamu/android-widget-fanmenu): a menu that opens like a fan.
+
+## License
+
+Created by Magda Myka, maintained by Ali Muzaffar.
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
