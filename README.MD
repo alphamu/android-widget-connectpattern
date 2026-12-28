@@ -3,7 +3,7 @@
 Dots that the user connects by dragging, like the pattern of a lock screen, to confirm an action,
 unlock a screen and so on. For Jetpack Compose and for XML layouts.
 
-![Nine connectors](https://i.giphy.com/qw030BgWy58I.gif) ![Five connectors](https://i.giphy.com/awDeJACJcZTCU.gif) <br/> ![Three connectors](https://i.giphy.com/J5B3NZzyNU3zG.gif) ![Two connectors](https://i.giphy.com/CQND8zKV33Vpm.gif)
+![Connecting dots slowly, then with a fast swipe](docs/demo.gif)
 
 - 2, 3, 5 or 9 dots, drawn as circles or as any image.
 - Dots animate in and out, from the middle or from the bottom.
